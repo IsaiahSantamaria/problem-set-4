@@ -53,7 +53,6 @@ public class Concentration implements Runnable {
 
         // status bar at top
         statusLabel = new JLabel("Welcome to Concentration!", SwingConstants.CENTER);
-        statusLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
         statusLabel.setBorder(BorderFactory.createEmptyBorder(8, 8, 4, 8));
         frame.add(statusLabel, BorderLayout.NORTH);
 
@@ -66,8 +65,6 @@ public class Concentration implements Runnable {
         JPanel controlPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 8));
         newGameButton = new JButton("New Game");
         resetButton   = new JButton("Reset");
-        newGameButton.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        resetButton.setFont(new Font("SansSerif", Font.PLAIN, 14));
 
         newGameButton.addActionListener(e -> startNewGame());
         resetButton.addActionListener(e -> resetGame());
@@ -397,20 +394,6 @@ class CardButton extends JButton {
         matched  = true;
         revealed = true;
         setForeground(playerColor);   // red or blue text only
-        setText(String.valueOf(value));
-    }
-
-    /**
-     * turns the code into cheat mode stting
-     * values to be visable
-     */
-    public void cheatCard() {
-        if (matched) {
-            return;
-        }
-        revealed = false;
-        setBackground(Color.WHITE);
-        setForeground(Color.black);  
         setText(String.valueOf(value));
     }
 

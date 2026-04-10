@@ -24,9 +24,10 @@ public class ConcentrationBonus implements Runnable {
     private JLabel statusLabel;
     private JButton newGameButton;
     private JButton resetButton;
+    private JButton cheatButton;
 
     //  card grid 
-    private CardButton[][] cards;   // the extended-JButton grid
+    private CardButton[][] cards; // the extended-JButton grid
 
     //  game state 
     private int[][] values; // hidden values behind each card
@@ -42,6 +43,9 @@ public class ConcentrationBonus implements Runnable {
     private boolean redTurn; // true = Red's turn, false = Blue's turn
     private int  matchesFound;
 
+    //cheatMode
+    private boolean isCheat = true;
+
     /**
      * Builds and displays the game window on the Event Dispatch Thread.
      */
@@ -53,7 +57,6 @@ public class ConcentrationBonus implements Runnable {
 
         // status bar at top
         statusLabel = new JLabel("Welcome to Concentration!", SwingConstants.CENTER);
-        statusLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
         statusLabel.setBorder(BorderFactory.createEmptyBorder(8, 8, 4, 8));
         frame.add(statusLabel, BorderLayout.NORTH);
 
@@ -66,14 +69,15 @@ public class ConcentrationBonus implements Runnable {
         JPanel controlPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 8));
         newGameButton = new JButton("New Game");
         resetButton   = new JButton("Reset");
-        newGameButton.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        resetButton.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        cheatButton = new JButton("Cheat Mode");
 
         newGameButton.addActionListener(e -> startNewGame());
         resetButton.addActionListener(e -> resetGame());
+        cheatButton.addActionListener(e -> cheatGame());
 
         controlPanel.add(newGameButton);
         controlPanel.add(resetButton);
+        controlPanel.add(cheatButton);
         frame.add(controlPanel, BorderLayout.SOUTH);
 
         // initialise and show 
@@ -101,6 +105,7 @@ public class ConcentrationBonus implements Runnable {
                 cards[r][c] = btn;
                 gridPanel.add(btn);
             }
+            
         }
     }
 
@@ -127,6 +132,27 @@ public class ConcentrationBonus implements Runnable {
     }
 
     /**
+     * Display all the cards in the board to visable
+     */
+    private void cheatGame() {
+    isCheat = !isCheat; // toggle the cheat state
+        for (int r = 0; r < ROWS; r++) {
+            for (int c = 0; c < COLS; c++) {
+                CardButton card = cards[r][c];
+                if (!card.isMatched()) {         // leave matched cards alone
+                    if (isCheat) {
+                        card.hideCard();         // cheat OFF → hide all
+                    } else {
+                        card.reveal();           // cheat ON  → show all
+                    }
+                }
+            }
+        }
+
+    ///cheatButton.setText(isCheat ? "Cheat Mode" : "Hide Cards");
+    }
+
+    /**
      * Resets all non-value game state (scores, turn, flags) to initial values.
      */
     private void initGameState() {
@@ -137,7 +163,7 @@ public class ConcentrationBonus implements Runnable {
         waitingForNext = false;
         firstCard = null;
         secondCard = null;
-        updateStatus(currentRound + " Red's turn");
+        updateStatus("Round " + currentRound + " Red's turn");
     }
 
     /**
@@ -157,7 +183,6 @@ public class ConcentrationBonus implements Runnable {
     /**
      * Handles a click on any CardButton.
      * Implements the turn/wait/match/mismatch state machine.
-     *
      * @param e the ActionEvent from the clicked CardButton
      */
     private void handleCardClick(ActionEvent e) {
@@ -176,7 +201,7 @@ public class ConcentrationBonus implements Runnable {
             firstCard  = null;
             secondCard = null;
             waitingForNext = false;
-            updateStatus(currentRound  + " " + (redTurn ? "Red" : "Blue") + "'s turn");
+            updateStatus("Round "+ currentRound  + " " + (redTurn ? "Red" : "Blue") + "'s turn");
 
             // If the card they clicked to clear is not already revealed,
             // treat this click as the first card of the new turn.
@@ -184,7 +209,7 @@ public class ConcentrationBonus implements Runnable {
                 clicked.reveal();
                 firstCard = clicked;
                 currentRound ++;
-                updateStatus(currentRound  + " " + (redTurn ? "Red" : "Blue") + " select again");
+                updateStatus("Round " + currentRound  + " " + (redTurn ? "Red" : "Blue") + " select again");
                 
             }
             return;
@@ -260,7 +285,6 @@ public class ConcentrationBonus implements Runnable {
 
     /**
      * Sets the status label text.
-     *
      * @param message the message to display
      */
     private void updateStatus(String message) {
@@ -303,7 +327,6 @@ public class ConcentrationBonus implements Runnable {
 
     /**
      * Returns a deep copy of a 2-D int array.
-     *
      * @param src the source matrix
      * @return the copied matrix
      */
@@ -317,16 +340,12 @@ public class ConcentrationBonus implements Runnable {
  
     /**
      * Program entry point. Launches the GUI on the Event Dispatch Thread.
-     *
      * @param args command-line arguments (unused)
      */
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(new Concentration());
+        SwingUtilities.invokeLater(new ConcentrationBonus());
     }
 }
-
-
-
 
 /**
  * A JButton that represents one card in the Concentration grid.
@@ -352,7 +371,6 @@ class CardButton extends JButton {
 
     /**
      * Constructs a hidden CardButton at the given grid position.
-     *
      * @param row the row index
      * @param col the column index
      */
@@ -362,7 +380,6 @@ class CardButton extends JButton {
         applyBaseStyle();
         hideCard();
     }
-
 
     /**
      * Applies the common visual style shared by all card states.
@@ -387,6 +404,10 @@ class CardButton extends JButton {
         setText("?");
     }
 
+    
+
+
+
     /**
      * Flips the card face-up showing its value with a light-grey background.
      */
@@ -410,20 +431,6 @@ class CardButton extends JButton {
     }
 
     /**
-     * turns the code into cheat mode stting
-     * values to be visable
-     */
-    public void cheatCard() {
-        if (matched) {
-            return;
-        }
-        revealed = false;
-        setBackground(Color.WHITE);
-        setForeground(Color.black);  
-        setText(String.valueOf(value));
-    }
-
-    /**
      * Sets the hidden value stored in this card.
      * @param value the integer value to store
      */
@@ -431,9 +438,9 @@ class CardButton extends JButton {
         setText("?");
         this.value = value;
     }
+
     /**
      * Returns the hidden value stored in this card.
-     *
      * @return the card's integer value
      */
     public int getValue() {
@@ -442,15 +449,14 @@ class CardButton extends JButton {
 
     /**
      * Returns the row index of this card.
-     *
      * @return the row index
      */
     public int getRow() {
         return row;
     }
+
     /**
      * Returns the column index of this card.
-     *
      * @return the column index
      */
     public int getCol() {
@@ -459,7 +465,6 @@ class CardButton extends JButton {
 
     /**
      * Returns whether this card is currently face-up.
-     *
      * @return true if revealed
      */
     public boolean isRevealed() {
@@ -468,7 +473,6 @@ class CardButton extends JButton {
 
     /**
      * Returns whether this card has been permanently matched.
-     *
      * @return true if matched
      */
     public boolean isMatched() {
